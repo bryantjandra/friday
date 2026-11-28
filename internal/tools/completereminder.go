@@ -60,8 +60,13 @@ func (t *CompleteReminderTool) Execute(ctx context.Context, args json.RawMessage
 		if errors.Is(err, store.ErrNotFound) {
 			return Result{Content: fmt.Sprintf("no reminder found with id: %d", a.ID), IsError: true}, nil
 		}
-		return Result{}, err
+		return Result{}, fmt.Errorf("reminder %d failed to be marked as completed: %w", a.ID, err)
 	}
 
-	return Result{Content: "Done!", IsError: false}, nil
+	reminder, err := store.GetReminder(t.db, a.ID)
+	if err != nil {
+		return Result{}, fmt.Errorf("reminder %d marked as completed, but reading it back failed: %w", a.ID, err)
+	}
+
+	return Result{Content: "Done!", IsError: false, Data: reminder}, nil
 }

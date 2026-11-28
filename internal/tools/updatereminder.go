@@ -82,8 +82,13 @@ func (t *UpdateReminderTool) Execute(ctx context.Context, args json.RawMessage) 
 		if errors.Is(err, store.ErrNothingToUpdate) {
 			return Result{Content: fmt.Sprintf("nothing to update as no parameters were given, provide at least one of title or due_at"), IsError: true}, nil
 		}
-		return Result{}, err
+		return Result{}, fmt.Errorf("reminder %d failed to be updated: %w", a.ID, err)
 	}
 
-	return Result{Content: "Done!", IsError: false}, nil
+	reminder, err := store.GetReminder(t.db, a.ID)
+	if err != nil {
+		return Result{}, fmt.Errorf("reminder %d updated, but reading it back failed: %w", a.ID, err)
+	}
+
+	return Result{Content: "Done!", IsError: false, Data: reminder}, nil
 }

@@ -69,7 +69,7 @@ func (l *ListReminderTool) Execute(ctx context.Context, args json.RawMessage) (R
 	if a.From != "" {
 		fromParsed, err = time.Parse(time.RFC3339, a.From)
 		if err != nil {
-			return Result{IsError: true, Content: "from must be RFC3339 format, e.g. e.g. 2026-10-05T00:00:00Z"}, nil
+			return Result{IsError: true, Content: "from must be RFC3339 format, e.g. 2026-10-05T00:00:00Z"}, nil
 		}
 	}
 
@@ -84,13 +84,13 @@ func (l *ListReminderTool) Execute(ctx context.Context, args json.RawMessage) (R
 	reminderList, err := store.ListReminders(l.db, fromParsed, toParsed, a.IncludeCompleted)
 
 	if err != nil {
-		return Result{}, err
+		return Result{}, fmt.Errorf("reminders failed to be listed: %w", err)
 	}
 
 	for i := range reminderList {
 		dueAt, err := time.Parse(time.RFC3339, reminderList[i].DueAt)
 		if err != nil {
-			return Result{}, fmt.Errorf("reminder %d has invalid due_at, %q: %w", reminderList[i].ID, dueAt, err)
+			return Result{}, fmt.Errorf("reminder %d has invalid due_at %q: %w", reminderList[i].ID, reminderList[i].DueAt, err)
 		}
 		reminderList[i].DueAt = dueAt.In(l.location).Format(time.RFC3339)
 	}
@@ -98,10 +98,10 @@ func (l *ListReminderTool) Execute(ctx context.Context, args json.RawMessage) (R
 	/* data is json text, but in array of bytes format */
 	data, err := json.Marshal(reminderList)
 	if err != nil {
-		return Result{}, err
+		return Result{}, fmt.Errorf("failed to encode reminders as JSON %+v: %w", reminderList, err)
 	}
 
 	/* content is json text, but in string format */
-	return Result{IsError: false, Content: string(data)}, nil
+	return Result{IsError: false, Content: string(data), Data: reminderList}, nil
 
 }

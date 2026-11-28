@@ -76,8 +76,13 @@ func (t *CreateReminderTool) Execute(ctx context.Context, args json.RawMessage) 
 
 	id, err := store.CreateReminder(t.db, a.Title, dueAtParsed)
 	if err != nil {
-		return Result{}, err
+		return Result{}, fmt.Errorf("reminder (%s) failed to be created: %w", a.Title, err)
 	}
 
-	return Result{IsError: false, Content: fmt.Sprintf("Reminder created with id %d", id)}, nil
+	reminder, err := store.GetReminder(t.db, id)
+	if err != nil {
+		return Result{}, fmt.Errorf("reminder %d created, but reading it back failed: %w", id, err)
+	}
+
+	return Result{IsError: false, Content: fmt.Sprintf("Reminder created with id %d", id), Data: reminder}, nil
 }

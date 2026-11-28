@@ -14,5 +14,6 @@ type Tool interface {
 
 type Result struct {
 	Content string
+	Data    any
 	IsError bool
 }

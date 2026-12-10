@@ -124,7 +124,25 @@ func runToolTest() error {
 		return fmt.Errorf("tool not found in registry")
 	}
 
+	// We use this RFC3339 format to reduce ambiguity (date format will always be year, month, day, followed by the time, and Z here means UTC).
 	args := json.RawMessage(`{"title":"mikis birthday","due_at":"2026-10-05T00:00:00Z"}`)
+
+	/*
+		What a context is:
+		A value passed down through function calls that carries a "stop" signal.
+		Slow work (like the HTTP call to the model) watches it and gives up when the signal fires.
+
+		What context.Background() is:
+		The empty starting context. It never cancels and has no deadline, and nothing can ever cancel it.
+
+		To get a context that CAN stop, make a new child context from Background():
+			- context.WithTimeout(context.Background(), 30*time.Second) → stops by itself after 30 seconds
+			- context.WithCancel(context.Background())                  → stops when you call the cancel function it returns
+		Cancelling a child stops that child (and anything made from it), never its parent.
+
+		We use Background() here because this is a quick manual test with nothing to cancel.
+	*/
+
 	result, err := tool.Execute(context.Background(), args)
 
 	if err != nil {
@@ -158,7 +176,7 @@ func runStoreTest() error {
 	if err != nil {
 		return err
 	} else {
-		fmt.Printf("Done!s")
+		fmt.Printf("Done!")
 	}
 
 	return nil

@@ -5,7 +5,7 @@ package store
 	SQLite, MySQL, or Postgres.
 
 	The actual DB-specific code lives in a seperate package called a `driver` (modernc.org/sqlite). This driver is the one that knows the details
-	of speaking SQLite. This 2-Layer design is used such that our code looks nearly identical whether we are using Postgre or SQLite.
+	of speaking SQLite. This 2-Layer design is used such that our code looks nearly identical whether we are using Postgres or SQLite.
 
 	Whenever we import a package in Go, its `init` function runs automatically before the `main` function runs. The SQLite driver's init registers
 	itself with database/sql. Essentially, it says "hey if anyone asks for a driver named SQLite, I'm the one who handles it.". The SQLite driver's

@@ -50,7 +50,7 @@ func (t *UpdateReminderTool) InputSchema() json.RawMessage {
 					},
 					"due_at": {
 						"type": "string",
-						"description": "Optional. The new due date and time, in RFC3339 format converted to UTC with a Z suffix, e.g. 2026-10-05T00:00:00Z (never use an offset like +08:00). Omit to keep the current due date."
+						"description": "Optional. The new due date and time, in RFC3339 format in the user's local time with the +08:00 offset, e.g. 2026-10-05T19:00:00+08:00. Omit to keep the current due date."
 					}
 				},
 				"required": ["id"]
@@ -69,7 +69,7 @@ func (t *UpdateReminderTool) Execute(ctx context.Context, args json.RawMessage) 
 	if a.DueAt != "" {
 		dueAtParsed, err = time.Parse(time.RFC3339, a.DueAt)
 		if err != nil {
-			return Result{Content: "due_at must be RFC3339 format, e.g. 2026-10-05T00:00:00Z", IsError: true}, nil
+			return Result{Content: "due_at must be RFC3339 format in the user's local time with the +08:00 offset, e.g. 2026-10-05T19:00:00+08:00", IsError: true}, nil
 		}
 	}
 

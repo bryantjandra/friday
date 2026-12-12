@@ -43,11 +43,11 @@ func (l *ListReminderTool) InputSchema() json.RawMessage {
 			"properties": {
 				"from": {
 					"type": "string",
-					"description": "Optional, RFC3339 format, it is an inclusive lower bound, omit for no lower bound. Always convert dates to UTC with a Z suffix when passing them to tools (never use a timezone offset like +08:00). "
+					"description": "Optional, RFC3339 format, it is an inclusive lower bound, omit for no lower bound. Use the user's local time with the +08:00 offset, e.g. 2026-10-05T00:00:00+08:00."
 				},
 				"to": {
 					"type": "string",
-					"description": "Optional, RFC3339 format, inclusive upper bound, omit for no upper bound. Always convert dates to UTC with a Z suffix when passing them to tools (never use a timezone offset like +08:00)."
+					"description": "Optional, RFC3339 format, inclusive upper bound, omit for no upper bound. Use the user's local time with the +08:00 offset, e.g. 2026-10-11T23:59:59+08:00."
 				},
 				"include_completed": {
 					"type": "boolean",
@@ -69,7 +69,7 @@ func (l *ListReminderTool) Execute(ctx context.Context, args json.RawMessage) (R
 	if a.From != "" {
 		fromParsed, err = time.Parse(time.RFC3339, a.From)
 		if err != nil {
-			return Result{IsError: true, Content: "from must be RFC3339 format, e.g. 2026-10-05T00:00:00Z"}, nil
+			return Result{IsError: true, Content: "from must be RFC3339 format in the user's local time with the +08:00 offset, e.g. 2026-10-05T00:00:00+08:00"}, nil
 		}
 	}
 
@@ -77,7 +77,7 @@ func (l *ListReminderTool) Execute(ctx context.Context, args json.RawMessage) (R
 	if a.To != "" {
 		toParsed, err = time.Parse(time.RFC3339, a.To)
 		if err != nil {
-			return Result{IsError: true, Content: "to must be RFC3339 format, e.g. 2026-10-05T00:00:00Z"}, nil
+			return Result{IsError: true, Content: "to must be RFC3339 format in the user's local time with the +08:00 offset, e.g. 2026-10-11T23:59:59+08:00"}, nil
 		}
 	}
 

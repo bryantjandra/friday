@@ -44,7 +44,7 @@ func (t *CreateReminderTool) InputSchema() json.RawMessage {
 				},
 				"due_at": {
 					"type": "string",
-					"description": "When the reminder is due, in RFC3339 format converted to UTC with a Z suffix, e.g. 2026-10-05T00:00:00Z (never use an offset like +08:00)."
+					"description": "When the reminder is due, in RFC3339 format in the user's local time with the +08:00 offset, e.g. 2026-10-05T19:00:00+08:00."
 				}
 			},
 			"required": ["title", "due_at"]
@@ -71,7 +71,7 @@ func (t *CreateReminderTool) Execute(ctx context.Context, args json.RawMessage) 
 
 	dueAtParsed, err := time.Parse(time.RFC3339, a.DueAt)
 	if err != nil {
-		return Result{IsError: true, Content: "due_at must be RFC3339, e.g. 2026-10-05T00:00:00Z"}, nil
+		return Result{IsError: true, Content: "due_at must be RFC3339 in the user's local time with the +08:00 offset, e.g. 2026-10-05T19:00:00+08:00"}, nil
 	}
 
 	id, err := store.CreateReminder(t.db, a.Title, dueAtParsed)

@@ -21,6 +21,14 @@ type Client struct {
 	baseUrl string
 	model   string
 	http    *http.Client
+
+	/* Every request body sent and response body received, in order, exactly as they went over the wire. */
+	Exchanges []Exchange
+}
+
+type Exchange struct {
+	Request  json.RawMessage `json:"request"`
+	Response json.RawMessage `json:"response"`
 }
 
 func NewClient(cfg config.Config) *Client {
@@ -83,6 +91,8 @@ func (c *Client) CreateMessage(ctx context.Context, req Request) (*Response, err
 	if err != nil {
 		return nil, err
 	}
+
+	c.Exchanges = append(c.Exchanges, Exchange{Request: bodyBytes, Response: body})
 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("API error: %d, %s", resp.StatusCode, string(body))

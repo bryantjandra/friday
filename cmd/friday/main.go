@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -82,12 +83,44 @@ func runPrompt(prompt string) error {
 	ag := agent.NewAgent(client, registry, loc)
 	result, err := ag.Run(context.Background(), prompt)
 
+	/* Save every request and response of this run. A failed save only warns: logging must never break Friday. */
+	if logErr := saveExchanges(client.Exchanges); logErr != nil {
+		fmt.Fprintln(os.Stderr, "warning: exchanges not saved:", logErr)
+	}
+
 	if err != nil {
 		return err
 	}
 
 	fmt.Println(result)
 	return nil
+}
+
+/*
+saveExchanges writes every request and response to internal/llm/testdata as one JSON file,
+labelled request_1, response_1, request_2, ... with blank lines between them. Run Friday from the repo root.
+*/
+func saveExchanges(exchanges []llm.Exchange) error {
+	var out bytes.Buffer
+	out.WriteString("{\n")
+	for i, ex := range exchanges {
+		req, err := json.MarshalIndent(ex.Request, "  ", "  ")
+		if err != nil {
+			return err
+		}
+		resp, err := json.MarshalIndent(ex.Response, "  ", "  ")
+		if err != nil {
+			return err
+		}
+		if i > 0 {
+			out.WriteString(",\n\n\n")
+		}
+		fmt.Fprintf(&out, "  \"request_%d\": %s,\n\n  \"response_%d\": %s", i+1, req, i+1, resp)
+	}
+	out.WriteString("\n}\n")
+
+	path := "internal/llm/testdata/run_" + time.Now().Format("2006-01-02_150405") + ".json"
+	return os.WriteFile(path, out.Bytes(), 0o644)
 }
 
 func runToolTest() error {

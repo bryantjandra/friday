@@ -2,7 +2,6 @@ package agent
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -62,15 +61,10 @@ func (a *Agent) Run(ctx context.Context, prompt string) (string, error) {
 	}
 
 	for i := 0; i < 10; i++ {
-		fmt.Printf("\n########## ITERATION %d ##########\n", i)
-		logJSON("\nREQUEST\n", req)
-
 		resp, err := a.client.CreateMessage(ctx, req)
 		if err != nil {
 			return "", err
 		}
-
-		logJSON("\nRESPONSE\n", resp)
 
 		req.Messages = append(req.Messages, llm.Message{Role: "assistant", Content: resp.Content})
 
@@ -108,9 +102,4 @@ func (a *Agent) Run(ctx context.Context, prompt string) (string, error) {
 	}
 
 	return "", errors.New("agent exceeded maximum amount of iterations before completing")
-}
-
-func logJSON(label string, v any) {
-	b, _ := json.MarshalIndent(v, "", "  ")
-	fmt.Printf("=== %s ===\n%s\n", label, string(b))
 }

@@ -1,0 +1,31 @@
+@startuml friday-flow
+autonumber
+hide footbox
+
+actor You
+participant "Friday\n(Go CLI)" as Friday
+participant "LLM\n(Qwen API)" as LLM
+database "SQLite" as DB
+
+You -> Friday : prompt, e.g. "mark the gym as done"
+Friday -> Friday : build system prompt\n(today's date + timezone)
+
+loop until stop_reason = end_turn (hard cap: 10 iterations)
+  Friday -> LLM : system prompt + tool definitions\n+ full conversation so far + settings (thinking, model name)
+  LLM --> Friday : reply + stop_reason
+
+  alt stop_reason = tool_use
+    Friday -> Friday : find tool by name,\nvalidate arguments
+    alt tool found and arguments valid
+      Friday -> DB : SQL (times stored in UTC)
+      DB --> Friday : rows
+      Friday -> Friday : tool returns Result (Content for the model, Data for Friday)
+    else unknown tool, bad arguments, or tool failure
+      Friday -> Friday : Result marked with IsError, so the model can retry
+    end
+    Friday -> Friday : append tool_result (tool_use_id, content, is_error)\n to the conversation with role: user
+  else stop_reason = end_turn
+    Friday --> You : final answer
+  end
+end
+@enduml

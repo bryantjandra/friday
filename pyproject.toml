@@ -1,0 +1,17 @@
+[project]
+name = "friday"
+version = "0.1.0"
+description = "A terminal-based personal AI agent."
+readme = "README.md"
+authors = [
+    { name = "bryantjandra", email = "tjandra.benedict@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = []
+
+[project.scripts]
+friday = "friday.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.21,<0.13.0"]
+build-backend = "uv_build"

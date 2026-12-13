@@ -1,0 +1,1 @@
+"""Friday: a terminal-based personal AI agent."""
